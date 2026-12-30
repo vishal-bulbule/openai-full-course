@@ -1,0 +1,16 @@
+{
+  "displayName": "Claims Desk on fallback",
+  "documentation": {"content": "The primary OpenAI model is failing and gpt-oss on Google Cloud is answering. Payouts are paused (degraded mode). Runbook: check status.openai.com, then the claims-desk logs.", "mimeType": "text/markdown"},
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "fallback answers > 5 in 15 min",
+    "conditionThreshold": {
+      "filter": "resource.type=\"global\" AND metric.type=\"logging.googleapis.com/user/claims_desk_fallback\"",
+      "aggregations": [{"alignmentPeriod": "900s", "perSeriesAligner": "ALIGN_SUM"}],
+      "comparison": "COMPARISON_GT",
+      "thresholdValue": 5,
+      "duration": "0s"
+    }
+  }],
+  "alertStrategy": {"autoClose": "1800s"}
+}

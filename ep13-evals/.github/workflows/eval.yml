@@ -1,0 +1,21 @@
+# Example CI gate: copy to .github/workflows/ at the root of your own repo to run the eval on every pull request.
+name: claims-desk-eval
+on:
+  pull_request:
+    paths: ["claims_*.py", "provider.py", "promptfooconfig.yaml", "cases.csv"]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: python -m venv .venv && .venv/bin/pip install -q -r requirements.txt && npm install
+      - run: npx promptfoo eval --filter-providers "prompt-A" --repeat 3 -o release.json --no-table
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+      - run: .venv/bin/python gate.py release.json   # exit 1 = the pull request cannot merge

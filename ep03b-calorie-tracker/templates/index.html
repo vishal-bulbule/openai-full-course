@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>TechTrapture Calorie Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; color: #202124; background: #fff; }
+    h1 { font-size: 32px; margin-bottom: 4px; }
+    .sub { color: #5f6368; margin-top: 0; }
+    form { margin: 24px 0; padding: 20px; border: 1px solid #dadce0; border-radius: 12px; background: #f8f9fa; }
+    input[type=file] { font-size: 18px; }
+    button { font-size: 18px; padding: 10px 26px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; cursor: pointer; margin-left: 12px; }
+    .error { color: #c5221f; font-weight: 600; }
+    .bar { height: 26px; background: #e8eaed; border-radius: 13px; overflow: hidden; }
+    .fill { height: 100%; background: #188038; }
+    .fill.over { background: #d93025; }
+    .meal { border: 1px solid #dadce0; border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+    td.n { text-align: right; }
+    .note { color: #5f6368; font-style: italic; margin: 8px 0 0; }
+    footer { color: #80868b; font-size: 13px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Calorie Tracker</h1>
+  <p class="sub">Upload a meal photo. AI estimates what is on the plate.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="photo" accept="image/*">
+    <button type="submit">Analyze</button>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </form>
+
+  <h2>Today: {{ total }} of {{ goal }} kcal</h2>
+  <div class="bar"><div class="fill {% if total > goal %}over{% endif %}" style="width: {{ [100, total * 100 // goal] | min }}%"></div></div>
+  {% if total > goal %}<p class="error">Over today's goal by {{ total - goal }} kcal.</p>{% endif %}
+
+  {% for m in meals | reverse %}
+  <div class="meal">
+    <h3>Meal {{ meals | length - loop.index0 }} · {{ m.meal.total_calories }} kcal</h3>
+    {% if m.meal.foods %}
+    <table>
+      <tr><th>Food</th><th>Portion</th><th>kcal</th><th>Protein g</th><th>Carbs g</th><th>Fat g</th></tr>
+      {% for f in m.meal.foods %}
+      <tr><td>{{ f.name }}</td><td>{{ f.portion }}</td><td class="n">{{ f.calories }}</td><td class="n">{{ f.protein_g }}</td><td class="n">{{ f.carbs_g }}</td><td class="n">{{ f.fat_g }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    <p class="note">{{ m.meal.confidence_note }}</p>
+  </div>
+  {% endfor %}
+
+  <footer>TechTrapture Calorie Tracker · estimates only, not dietary advice</footer>
+</body>
+</html>

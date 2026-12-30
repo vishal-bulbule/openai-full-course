@@ -1,0 +1,7 @@
+{
+  "name": "claims-desk-evals",
+  "private": true,
+  "devDependencies": {
+    "promptfoo": "0.125.1"
+  }
+}

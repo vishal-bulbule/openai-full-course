@@ -1,0 +1,7 @@
+.venv
+.vscode
+*.env
+.env*
+__pycache__
+loadtest.py
+_*
